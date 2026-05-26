@@ -13,6 +13,8 @@ const buttonVariants = cva(
         ghost: 'text-gray-300 hover:bg-white/5 hover:text-white',
         link: 'text-purple-400 underline-offset-4 hover:underline',
         glow: 'bg-gradient-to-r from-purple-600 to-cyan-500 text-white shadow-lg shadow-purple-500/40 hover:shadow-purple-500/60 animate-pulse-glow',
+        gradient: 'bg-gradient-to-r from-purple-600 to-blue-500 text-white hover:from-purple-500 hover:to-blue-400 shadow-lg shadow-purple-500/25',
+        glass: 'bg-white/5 backdrop-blur-xl border border-white/10 text-gray-300 hover:bg-white/10',
       },
       size: {
         default: 'h-11 px-6 py-2',

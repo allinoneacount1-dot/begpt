@@ -126,9 +126,15 @@ export interface SavedPrompt {
 export interface User {
   id: string;
   email: string;
-  profile: Profile | null;
-  wallet: Wallet | null;
-  subscription: Subscription | null;
+  name?: string;
+  avatar_url?: string | null;
+  role?: 'user' | 'admin';
+  ai_credits?: number;
+  profile?: Profile | null;
+  wallet?: Wallet | null;
+  subscription?: Subscription | null;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface ApiResponse<T> {

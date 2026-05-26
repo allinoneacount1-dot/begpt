@@ -1,129 +1,149 @@
 import { useState } from 'react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { Search, TrendingUp, Shield, AlertTriangle, ExternalLink, Zap, Eye, Activity } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { GlowCard } from '@/components/shared/GlowCard';
-import { ScanSearch, Search, TrendingUp, AlertTriangle, Shield, Droplets, Users, ExternalLink, Filter } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { scanToken, getTrendingTokens } from '@/services/scanner';
+import type { TokenScan } from '@/types';
+import { cn } from '@/lib/utils';
+
+const CHAINS = ['all', 'ethereum', 'base', 'solana', 'bsc', 'arbitrum', 'polygon'];
+
+const riskColor = (risk: string) => {
+  switch (risk) {
+    case 'low': return 'text-green-400 border-green-500/30 bg-green-500/10';
+    case 'medium': return 'text-yellow-400 border-yellow-500/30 bg-yellow-500/10';
+    case 'high': return 'text-orange-400 border-orange-500/30 bg-orange-500/10';
+    case 'critical': return 'text-red-400 border-red-500/30 bg-red-500/10';
+    default: return 'text-gray-400 border-gray-500/30 bg-gray-500/10';
+  }
+};
+
+const scoreColor = (score: number) => {
+  if (score >= 70) return 'text-green-400';
+  if (score >= 40) return 'text-yellow-400';
+  return 'text-red-400';
+};
 
 export function Scanner() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [scanning, setScanning] = useState(false);
+  const [query, setQuery] = useState('');
+  const [chain, setChain] = useState('all');
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<TokenScan | null>(null);
+  const [trending, setTrending] = useState<any[]>([]);
 
-  const mockTokens = [
-    { name: 'BONK', symbol: 'BONK', price: 0.000012, liquidity: 45000000, marketCap: 890000000, holders: 650000, rugRisk: 'low', narrative: 85, smartMoney: true, whaleActivity: true },
-    { name: 'WIF', symbol: 'WIF', price: 2.45, liquidity: 120000000, marketCap: 2400000000, holders: 320000, rugRisk: 'low', narrative: 92, smartMoney: true, whaleActivity: false },
-    { name: 'PEPE', symbol: 'PEPE', price: 0.0000089, liquidity: 89000000, marketCap: 3700000000, holders: 1200000, rugRisk: 'low', narrative: 78, smartMoney: false, whaleActivity: true },
-    { name: 'MYSTERY', symbol: '???', price: 0.0000001, liquidity: 5000, marketCap: 10000, holders: 12, rugRisk: 'critical', narrative: 5, smartMoney: false, whaleActivity: false },
-  ];
-
-  const riskColors: Record<string, 'success' | 'warning' | 'danger' | 'default'> = {
-    low: 'success',
-    medium: 'warning',
-    high: 'danger',
-    critical: 'danger',
+  const handleScan = async () => {
+    if (!query.trim()) return;
+    setLoading(true);
+    setResult(null);
+    try {
+      const data = await scanToken({ query: query.trim(), chain: chain === 'all' ? undefined : chain });
+      setResult(data);
+    } catch {
+      setResult(null);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleScan = () => {
-    setScanning(true);
-    setTimeout(() => setScanning(false), 2000);
+  const loadTrending = async () => {
+    setLoading(true);
+    try {
+      const data = await getTrendingTokens();
+      setTrending(data.slice(0, 10));
+    } catch {} finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white mb-1">AI Token Scanner</h1>
-        <p className="text-gray-400 text-sm">Scan any token for risk analysis, liquidity, and smart money activity</p>
+        <h1 className="text-2xl font-bold text-white flex items-center gap-2"><Zap size={24} className="text-purple-400" /> Token Scanner</h1>
+        <p className="text-gray-400 text-sm mt-1">Scan any token for rug risk, whale activity, and narrative score</p>
       </div>
 
       {/* Search */}
       <Card variant="glass">
-        <CardContent className="pt-6">
-          <div className="flex gap-3">
-            <div className="flex-1 relative">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
-              <Input
-                placeholder="Enter token address, name, or symbol..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-            <Button onClick={handleScan} disabled={scanning}>
-              {scanning ? 'Scanning...' : 'Scan'}
-            </Button>
+        <div className="flex gap-2">
+          <div className="flex-1 relative">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+            <Input placeholder="Enter token address, name, or symbol..." value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9" onKeyDown={(e) => e.key === 'Enter' && handleScan()} />
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        {[
-          { label: 'Tokens Scanned', value: '1,247', icon: ScanSearch },
-          { label: 'Gems Found', value: '23', icon: TrendingUp },
-          { label: 'Rugs Detected', value: '89', icon: AlertTriangle },
-          { label: 'Smart Money', value: '156', icon: Shield },
-        ].map((s) => (
-          <GlowCard key={s.label}>
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-purple-500/20 flex items-center justify-center">
-                <s.icon size={20} className="text-purple-400" />
-              </div>
-              <div>
-                <p className="text-xl font-bold text-white">{s.value}</p>
-                <p className="text-gray-400 text-xs">{s.label}</p>
-              </div>
-            </div>
-          </GlowCard>
-        ))}
-      </div>
-
-      {/* Token Feed */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-white">Token Feed</h2>
-          <Button variant="ghost" size="sm" className="gap-2">
-            <Filter size={14} />
-            Filter
+          <select value={chain} onChange={(e) => setChain(e.target.value)} className="px-3 rounded-xl border border-white/10 bg-white/5 text-gray-300 text-sm">
+            {CHAINS.map((c) => <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>)}
+          </select>
+          <Button onClick={handleScan} disabled={loading || !query.trim()} variant="gradient">
+            {loading ? 'Scanning...' : 'Scan'}
           </Button>
         </div>
+      </Card>
 
-        {mockTokens.map((t) => (
-          <Card key={t.symbol} variant="glow">
-            <CardContent className="py-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="h-10 w-10 rounded-full bg-gradient-to-br from-purple-600 to-blue-500 flex items-center justify-center">
-                    <span className="text-white font-bold text-sm">{t.symbol[0]}</span>
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-white font-semibold">{t.name}</span>
-                      <Badge variant={riskColors[t.rugRisk]} className="text-xs">{t.rugRisk} risk</Badge>
-                    </div>
-                    <div className="flex items-center gap-4 mt-1 text-xs text-gray-400">
-                      <span>${t.price.toExponential(2)}</span>
-                      <span className="flex items-center gap-1"><Droplets size={10} /> ${(t.liquidity / 1e6).toFixed(1)}M</span>
-                      <span className="flex items-center gap-1"><Users size={10} /> {(t.holders / 1000).toFixed(0)}K</span>
-                    </div>
-                  </div>
-                </div>
+      {/* Result */}
+      {loading && (
+        <Card variant="glass"><div className="space-y-3"><Skeleton className="h-6 w-48" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-3/4" /></div></Card>
+      )}
+
+      {result && !loading && (
+        <Card variant="glass">
+          <div className="flex items-start justify-between mb-4">
+            <div>
+              <h3 className="text-lg font-bold text-white">{result.token_name} <span className="text-gray-400 text-sm">({result.token_symbol})</span></h3>
+              <p className="text-xs text-gray-500 font-mono mt-1">{result.token_address}</p>
+            </div>
+            <Badge className={cn('border', riskColor(result.rug_risk))}>
+              <Shield size={12} className="mr-1" />{result.rug_risk.toUpperCase()} RISK
+            </Badge>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div><p className="text-xs text-gray-500">Price</p><p className="text-white font-semibold">${result.price_usd < 0.000001 ? result.price_usd.toExponential(2) : result.price_usd.toFixed(6)}</p></div>
+            <div><p className="text-xs text-gray-500">Liquidity</p><p className="text-white font-semibold">${(result.liquidity_usd / 1000).toFixed(1)}K</p></div>
+            <div><p className="text-xs text-gray-500">Market Cap</p><p className="text-white font-semibold">${(result.market_cap_usd / 1000).toFixed(1)}K</p></div>
+            <div><p className="text-xs text-gray-500">Volume 24h</p><p className="text-white font-semibold">${(result.volume_24h / 1000).toFixed(1)}K</p></div>
+          </div>
+          <div className="grid grid-cols-3 gap-4 mt-4 pt-4 border-t border-white/10">
+            <div><p className="text-xs text-gray-500">Narrative Score</p><p className={cn('font-bold text-lg', scoreColor(result.narrative_score))}>{result.narrative_score}/100</p></div>
+            <div><p className="text-xs text-gray-500">Smart Money</p><p className={cn('font-semibold', result.smart_money_detected ? 'text-green-400' : 'text-gray-500')}>{result.smart_money_detected ? '✓ Detected' : '✗ None'}</p></div>
+            <div><p className="text-xs text-gray-500">Whale Activity</p><p className={cn('font-semibold', result.whale_activity ? 'text-orange-400' : 'text-gray-500')}>{result.whale_activity ? '⚠ Active' : '✗ None'}</p></div>
+          </div>
+          {result.dex_url && (
+            <a href={result.dex_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-purple-400 hover:text-purple-300 mt-4">
+              View on DEX <ExternalLink size={12} />
+            </a>
+          )}
+        </Card>
+      )}
+
+      {result === null && !loading && (
+        <Card variant="glass">
+          <div className="text-center py-8">
+            <AlertTriangle size={32} className="text-gray-600 mx-auto mb-3" />
+            <p className="text-gray-400">No results found. Try a different search term.</p>
+          </div>
+        </Card>
+      )}
+
+      {/* Trending */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-lg font-semibold text-white flex items-center gap-2"><TrendingUp size={18} className="text-purple-400" /> Trending</h2>
+          <Button variant="ghost" size="sm" onClick={loadTrending} disabled={loading}>Refresh</Button>
+        </div>
+        {trending.length > 0 && (
+          <div className="grid gap-2">
+            {trending.map((t: any, i: number) => (
+              <Card key={i} variant="glass" className="flex items-center justify-between py-3 px-4">
                 <div className="flex items-center gap-3">
-                  <div className="text-right">
-                    <p className="text-sm font-medium text-white">Score: {t.narrative}/100</p>
-                    <div className="flex gap-1 mt-1">
-                      {t.smartMoney && <Badge variant="glow" className="text-xs">Smart Money</Badge>}
-                      {t.whaleActivity && <Badge variant="warning" className="text-xs">Whale</Badge>}
-                    </div>
-                  </div>
-                  <Button variant="ghost" size="icon">
-                    <ExternalLink size={16} />
-                  </Button>
+                  <span className="text-gray-500 text-sm w-5">{i + 1}</span>
+                  <div><p className="text-white text-sm font-medium">{t.name || t.address?.slice(0, 8) || 'Unknown'}</p><p className="text-gray-500 text-xs">{t.chainId || 'Unknown chain'}</p></div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+                <Badge variant="outline" className="border-green-500/30 text-green-400">Trending</Badge>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

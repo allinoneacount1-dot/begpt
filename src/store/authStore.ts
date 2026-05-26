@@ -15,6 +15,7 @@ interface AuthState {
   setWallet: (wallet: Wallet | null) => void;
   setSubscription: (sub: Subscription | null) => void;
   setUser: (user: User) => void;
+  setAuthenticated: (v: boolean) => void;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -56,4 +57,5 @@ export const useAuthStore = create<AuthState>((set) => ({
       subscription: user.subscription,
       isAuthenticated: true,
     }),
+  setAuthenticated: (v) => set({ isAuthenticated: v }),
 }));

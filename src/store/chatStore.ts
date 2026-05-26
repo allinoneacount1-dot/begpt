@@ -8,8 +8,11 @@ interface ChatState {
   messages: AIMessage[];
   isStreaming: boolean;
   selectedModel: string;
+  activeId: string | null;
   addConversation: (conv: AIConversation) => void;
   setActiveConversation: (conv: AIConversation | null) => void;
+  setActiveId: (id: string | null) => void;
+  setModel: (model: string) => void;
   addMessage: (msg: AIMessage) => void;
   appendToLastMessage: (content: string) => void;
   setIsStreaming: (streaming: boolean) => void;
@@ -22,6 +25,7 @@ interface ChatState {
 export const useChatStore = create<ChatState>((set) => ({
   conversations: [],
   activeConversation: null,
+  activeId: null,
   messages: [],
   isStreaming: false,
   selectedModel: 'GPT-4o',
@@ -48,6 +52,8 @@ export const useChatStore = create<ChatState>((set) => ({
 
   setIsStreaming: (streaming) => set({ isStreaming: streaming }),
   setSelectedModel: (model) => set({ selectedModel: model }),
+  setActiveId: (id) => set({ activeId: id }),
+  setModel: (model) => set({ selectedModel: model }),
   clearMessages: () => set({ messages: [] }),
 
   deleteConversation: (id) =>

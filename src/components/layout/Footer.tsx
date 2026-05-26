@@ -1,5 +1,5 @@
 import { APP_CONFIG } from '@/config';
-import { Twitter, Send, Mail } from 'lucide-react';
+import { Send, Mail } from 'lucide-react';
 
 export function Footer() {
   return (
@@ -30,7 +30,7 @@ export function Footer() {
             <h4 className="text-white font-semibold mb-3 text-sm">Community</h4>
             <div className="flex gap-3">
               <a href={APP_CONFIG.SOCIALS.xUrl} target="_blank" rel="noopener noreferrer" className="p-2 rounded-lg bg-white/5 text-gray-400 hover:text-white hover:bg-purple-500/20 transition-all">
-                <Twitter size={18} />
+                <span className="text-sm font-bold">𝕏</span>
               </a>
               <a href={APP_CONFIG.SOCIALS.telegramUrl} target="_blank" rel="noopener noreferrer" className="p-2 rounded-lg bg-white/5 text-gray-400 hover:text-white hover:bg-purple-500/20 transition-all">
                 <Send size={18} />

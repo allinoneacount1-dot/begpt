@@ -1,5 +1,5 @@
 import { APP_CONFIG } from '@/config';
-import { Twitter, Send, Mail } from 'lucide-react';
+import { Send, Mail } from 'lucide-react';
 
 export function SocialLinks() {
   return (
@@ -10,7 +10,7 @@ export function SocialLinks() {
         rel="noopener noreferrer"
         className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-gray-300 hover:text-white hover:bg-purple-500/20 hover:border-purple-500/30 transition-all text-sm"
       >
-        <Twitter size={16} />
+        <span className="text-sm font-bold">𝕏</span>
         {APP_CONFIG.SOCIALS.x}
       </a>
       <a

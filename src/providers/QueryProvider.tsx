@@ -15,5 +15,5 @@ export function QueryProvider({ children }: { children: ReactNode }) {
       })
   );
 
-  return <QueryClientProvider client={queryClient}>{children}</QueryProvider>;
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }
